@@ -88,10 +88,10 @@ def main():
         w = 1.0 / np.sqrt(np.maximum(sayilar, 1))
         ornek_w = [w[s["sinif"]] for s in egit_s]
         ornekleyici = WeightedRandomSampler(ornek_w, num_samples=len(egit_s), replacement=True)
-        egit_dl = DataLoader(egit_ds, a.batch, sampler=ornekleyici, num_workers=a.isci, pin_memory=True)
+        egit_dl = DataLoader(egit_ds, a.batch, sampler=ornekleyici, num_workers=a.isci, pin_memory=cihaz.type == "cuda")
     else:
-        egit_dl = DataLoader(egit_ds, a.batch, shuffle=True, num_workers=a.isci, pin_memory=True)
-    val_dl = DataLoader(val_ds, a.batch * 2, shuffle=False, num_workers=a.isci, pin_memory=True)
+        egit_dl = DataLoader(egit_ds, a.batch, shuffle=True, num_workers=a.isci, pin_memory=cihaz.type == "cuda")
+    val_dl = DataLoader(val_ds, a.batch * 2, shuffle=False, num_workers=a.isci, pin_memory=cihaz.type == "cuda")
 
     model = resnet_6kanal(a.model, onegitimli=not a.onegitimsiz).to(cihaz)
     kayip_fn = kayip_sec(a.kayip, sayilar).to(cihaz)
@@ -116,13 +116,15 @@ def main():
         gecmis.append(r)
         print(f"Epok {epok}/{a.epok}  kayıp={r['egitim_kaybi']:.4f}  ({time.time() - t0:.0f} sn)")
         yazdir(r)
-        if r["hasar_f1_harmonik"] > en_iyi:
-            en_iyi = r["hasar_f1_harmonik"]
+        # harmonik F1 başta sıkça 0 olur; eşitlikte makro F1 belirleyici olsun
+        skor = r["hasar_f1_harmonik"] + 1e-3 * r["makro_f1"]
+        if skor > en_iyi:
+            en_iyi = skor
             torch.save(model.state_dict(), cikti / "en_iyi_model.pth")
 
     with open(cikti / "gecmis.json", "w", encoding="utf-8") as f:
         json.dump({"ayarlar": vars(a), "gecmis": gecmis}, f, ensure_ascii=False, indent=2)
-    print(f"Bitti. En iyi harmonik F1: {en_iyi:.4f} → {cikti}")
+    print(f"Bitti. En iyi skor (harmonik F1 + 0.001×makro F1): {en_iyi:.4f} → {cikti}")
 
 
 if __name__ == "__main__":
