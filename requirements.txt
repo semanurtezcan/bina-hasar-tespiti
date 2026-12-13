@@ -1,0 +1,10 @@
+torch>=2.2
+torchvision>=0.17
+numpy
+opencv-python-headless
+shapely>=2.0
+matplotlib
+pandas
+scikit-learn
+datasets          # KATE-CD indirmek için
+segmentation-models-pytorch   # 2. aşama: U-Net ve siamese model
