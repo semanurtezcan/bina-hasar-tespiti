@@ -22,22 +22,29 @@ src/
   losses.py          ağırlıklı çapraz entropi, focal loss
   metrics.py         sınıf bazlı F1, harmonik ortalama, karışıklık matrisi
   train_baseline.py  temel modelin eğitimi
+  seg_data.py        2. aşama: 512×512 karo veri seti (öncesi, sonrası, bina ve hasar maskesi)
+  seg_model.py       2. aşama: Siamese U-Net (ortak kodlayıcı, konum + hasar kafaları)
+  seg_metrics.py     xView2 skoru (0.3 × konum F1 + 0.7 × hasar harmonik F1), ikili ölçütler
+  train_seg.py       Siamese U-Net eğitimi
+  eval_kate.py       2023 Kahramanmaraş (KATE-CD) üzerinde değerlendirme
 scripts/
   xbd_istatistik.py  sınıf dağılımı ve grafiği
   maske_uret.py      bina/hasar maskelerini PNG olarak üretme (2. aşama)
   kate_cd_indir.py   Kahramanmaraş test verisini indirme
 notebooks/
-  01_veri_kesfi_ve_baseline.ipynb   Kaggle'da çalıştırılacak ilk defter
+  00_veri_hazirlama.ipynb            xBD'yi indir, aç, maske ve bina parçalarını üret (bir kez)
+  01_veri_kesfi_ve_baseline.ipynb    görselleştirme + temel model deneyleri
+  02_siamese_ve_kahramanmaras.ipynb  Siamese U-Net eğitimi + Kahramanmaraş sıfır atış testi
 data/                veriler (GitHub'a yüklenmez, bkz. data/README.md)
 docs/                grafikler, rapor ekleri
 ```
 
 ## Hızlı başlangıç (Kaggle)
-1. xBD'yi https://xview2.org/dataset adresinden indir ve Kaggle'a **private dataset** olarak yükle.
-2. Kaggle'da yeni bir notebook aç, `notebooks/01_veri_kesfi_ve_baseline.ipynb` dosyasını içe aktar.
-3. Ayarlar: **GPU** açık, **Internet** açık. Repo private olduğundan GitHub token'ını Kaggle *Secrets*'a `GITHUB_TOKEN` adıyla ekle (ayrıntılar defterin ilk hücresinde).
-4. Veri yolunu kendi dataset adına göre düzelt.
-5. Hücreleri sırayla çalıştır.
+1. https://xview2.org adresinde ücretsiz hesap aç.
+2. Kaggle'da `notebooks/00_veri_hazirlama.ipynb` dosyasını içe aktar (*File → Import Notebook*), indirme bağlantılarını yapıştırıp çalıştır, **Save Version** ile kaydet.
+3. 01 ve 02 defterlerini içe aktar, **Add Input → Notebook Output** ile 00'ın çıktısını ekle.
+4. Ayarlar: **GPU** açık, **Internet** açık. Repo private olduğundan GitHub token'ını Kaggle *Secrets*'a `GITHUB_TOKEN` adıyla ekle (ayrıntılar defterin ilk hücresinde).
+5. Hücreleri sırayla çalıştır. Veri yolları otomatik bulunur.
 
 Yerelde komut satırından:
 ```bash
@@ -58,8 +65,9 @@ python -m src.train_baseline --egitim data/parcalar_train --kayip focal --epok 1
 - [ ] Sonuçları ara rapora ekle
 
 ### 2. Dönem (Bahar)
-- [ ] U-Net ile bina konumlandırma (segmentation-models-pytorch)
-- [ ] Siamese U-Net ile piksel düzeyinde hasar sınıflandırması
+- [x] Siamese U-Net kodu (bina konumlandırma + 4 sınıflı hasar), xView2 skoru
+- [x] KATE-CD değerlendirme kodu (4 sınıf → ikili: ağır hasarlı + yıkılmış = hasarlı)
+- [ ] Siamese U-Net'i xBD üzerinde eğit (Kaggle GPU)
 - [ ] KATE-CD üzerinde sıfır atış (zero-shot) test
 - [ ] KATE-CD'nin küçük bir kısmıyla ince ayar, tekrar test
 - [ ] Grad-CAM ile hata analizi
