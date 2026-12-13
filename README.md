@@ -35,8 +35,9 @@ docs/                grafikler, rapor ekleri
 ## Hızlı başlangıç (Kaggle)
 1. xBD'yi https://xview2.org/dataset adresinden indir ve Kaggle'a **private dataset** olarak yükle.
 2. Kaggle'da yeni bir notebook aç, `notebooks/01_veri_kesfi_ve_baseline.ipynb` dosyasını içe aktar.
-3. Ayarlar: **GPU** açık, **Internet** açık. Veri yolunu kendi dataset adına göre düzelt.
-4. Hücreleri sırayla çalıştır.
+3. Ayarlar: **GPU** açık, **Internet** açık. Repo private olduğundan GitHub token'ını Kaggle *Secrets*'a `GITHUB_TOKEN` adıyla ekle (ayrıntılar defterin ilk hücresinde).
+4. Veri yolunu kendi dataset adına göre düzelt.
+5. Hücreleri sırayla çalıştır.
 
 Yerelde komut satırından:
 ```bash
