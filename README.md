@@ -32,7 +32,7 @@ scripts/
   maske_uret.py      bina/hasar maskelerini PNG olarak üretme (2. aşama)
   kate_cd_indir.py   Kahramanmaraş test verisini indirme
 notebooks/
-  00_veri_hazirlama.ipynb            xBD'yi indir, aç, maske ve bina parçalarını üret (bir kez)
+  00_xbd_indir.ipynb                 xBD'yi Kaggle'a indirip açar (bir kez, repo kodu gerektirmez)
   01_veri_kesfi_ve_baseline.ipynb    görselleştirme + temel model deneyleri
   02_siamese_ve_kahramanmaras.ipynb  Siamese U-Net eğitimi + Kahramanmaraş sıfır atış testi
 data/                veriler (GitHub'a yüklenmez, bkz. data/README.md)
@@ -41,10 +41,11 @@ docs/                grafikler, rapor ekleri
 
 ## Hızlı başlangıç (Kaggle)
 1. https://xview2.org adresinde ücretsiz hesap aç.
-2. Kaggle'da `notebooks/00_veri_hazirlama.ipynb` dosyasını içe aktar (*File → Import Notebook*), indirme bağlantılarını yapıştırıp çalıştır, **Save Version** ile kaydet.
-3. 01 ve 02 defterlerini içe aktar, **Add Input → Notebook Output** ile 00'ın çıktısını ekle.
-4. Ayarlar: **GPU** açık, **Internet** açık. Repo private olduğundan GitHub token'ını Kaggle *Secrets*'a `GITHUB_TOKEN` adıyla ekle (ayrıntılar defterin ilk hücresinde).
-5. Hücreleri sırayla çalıştır. Veri yolları otomatik bulunur.
+2. Kaggle'da `notebooks/00_xbd_indir.ipynb` içeriğiyle bir defter aç (*File → Import Notebook*), Accelerator **None**, Internet **On**.
+   xView2 indirme sayfasından **Challenge training set** ve **Challenge holdout set** bağlantılarını kopyalayıp yapıştır,
+   hemen **Save Version → Save & Run All** de. Veri `xbd-indir` defterinin çıktısı olarak kalıcı saklanır.
+3. 01 ve 02 defterlerini içe aktar, **Add Input → Your Work → Notebook Output** ile `xbd-indir` çıktısını ekle.
+4. Ayarlar: **GPU** açık, **Internet** açık. Hücreleri sırayla çalıştır; veri yolları otomatik bulunur.
 
 Yerelde komut satırından:
 ```bash
@@ -59,7 +60,8 @@ python -m src.train_baseline --egitim data/parcalar_train --kayip focal --epok 1
 ### 1. Dönem (Güz)
 - [x] Literatür taraması ve proje raporu
 - [x] Proje iskeleti, veri okuma ve temel model kodu
-- [ ] xBD'yi indir, sınıf dağılımını çıkar (`docs/sinif_dagilimi.png`)
+- [x] xBD'yi Kaggle'a indir (train + hold)
+- [ ] Sınıf dağılımını çıkar (`docs/sinif_dagilimi.png`)
 - [ ] Temel model: ResNet-18 + çapraz entropi
 - [ ] Temel model: focal loss / ağırlıklı CE / aşırı örnekleme karşılaştırması
 - [ ] Sonuçları ara rapora ekle
